@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Meal Planner</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #f4f4f4;
+        }
+
+        select {
+            width: 90%;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #groceryList {
+            margin-top: 20px;
+        }
+
+        #groceryList ul {
+            list-style: none;
+            padding-left: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Weekly Meal Planner</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Breakfast</th>
+                <th>Lunch</th>
+                <th>Dinner</th>
+            </tr>
+        </thead>
+        <tbody id="planner"></tbody>
+    </table>
+
+    <button onclick="savePlan()">💾 Save Plan</button>
+    <button onclick="generateGroceryList()">🛒 Generate Grocery List</button>
+    <button onclick="clearPlan()">🗑 Clear Plan</button>
+
+    <div id="groceryList">
+        <h2>Grocery List</h2>
+        <ul id="groceryItems"></ul>
+    </div>
+
+    <script>
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        let allMeals = []; 
+
+       
+        function generatePlanner() {
+            const planner = document.getElementById("planner");
+            planner.innerHTML = "";
+
+            days.forEach(day => {
+                planner.innerHTML += `
+            <tr>
+                <td>${day}</td>
+                <td><select id="${day}-breakfast"><option value="">Select</option></select></td>
+                <td><select id="${day}-lunch"><option value="">Select</option></select></td>
+                <td><select id="${day}-dinner"><option value="">Select</option></select></td>
+            </tr>
+        `;
+            });
+        }
+
+       
+        async function fetchMeals() {
+            const res = await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s=');
+            const data = await res.json();
+            allMeals = data.meals;
+
+            populateDropdowns();
+        }
+
+        
+        function populateDropdowns() {
+            days.forEach(day => {
+                ["breakfast", "lunch", "dinner"].forEach(type => {
+                    const select = document.getElementById(`${day}-${type}`);
+                    allMeals.forEach(meal => {
+                        const option = document.createElement('option');
+                        option.value = meal.idMeal;
+                        option.textContent = meal.strMeal;
+                        select.appendChild(option);
+
+                        
+                        localStorage.setItem(`meal_${meal.idMeal}`, JSON.stringify(meal));
+                    });
+
+                    
+                    const savedPlan = JSON.parse(localStorage.getItem('weeklyPlan')) || {};
+                    if (savedPlan[`${day}-${type}`]) {
+                        select.value = savedPlan[`${day}-${type}`];
+                    }
+                });
+            });
+        }
+
+        
+        function savePlan() {
+            const plan = {};
+            days.forEach(day => {
+                ["breakfast", "lunch", "dinner"].forEach(type => {
+                    plan[`${day}-${type}`] = document.getElementById(`${day}-${type}`).value;
+                });
+            });
+            localStorage.setItem('weeklyPlan', JSON.stringify(plan));
+            alert("✅ Weekly Meal Plan Saved!");
+        }
+
+        
+        function clearPlan() {
+            if (confirm("Are you sure you want to clear the weekly plan?")) {
+                localStorage.removeItem('weeklyPlan');
+                generatePlanner();
+                populateDropdowns();
+                document.getElementById('groceryItems').innerHTML = "";
+            }
+        }
+
+       
+        function generateGroceryList() {
+            const plan = JSON.parse(localStorage.getItem('weeklyPlan')) || {};
+            const grocery = {};
+
+            for (const key in plan) {
+                const mealId = plan[key];
+                if (!mealId) continue;
+
+                const meal = JSON.parse(localStorage.getItem(`meal_${mealId}`));
+                if (!meal) continue;
+
+                for (let i = 1; i <= 20; i++) {
+                    const ingredient = meal[`strIngredient${i}`];
+                    const measure = meal[`strMeasure${i}`];
+                    if (ingredient && ingredient.trim() !== "") {
+                        if (!grocery[ingredient]) grocery[ingredient] = measure;
+                        else grocery[ingredient] += ` + ${measure}`;
+                    }
+                }
+            }
+
+            const listContainer = document.getElementById('groceryItems');
+            listContainer.innerHTML = "";
+            for (const item in grocery) {
+                const li = document.createElement('li');
+                li.textContent = `${item} - ${grocery[item]}`;
+                listContainer.appendChild(li);
+            }
+        }
+
+       
+        generatePlanner();
+        fetchMeals();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Details</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            margin-left: 20%;
+
+        }
+
+        h3 {
+            color: #2c3e50;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        a#mealVideo {
+            display: inline-block;
+            padding: 10px 15px;
+            background: #e74c3c;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        a#mealVideo:hover {
+            background: #c0392b;
+        }
+
+        .btn-group {
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-right: 10px;
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 id="mealTitle"></h1>
+        <img id="mealImg" src="">
+        <h3>Instructions</h3>
+        <p id="mealInstructions"></p>
+        <a id="mealVideo" href="" target="_blank">▶ Watch Video</a>
+        <div class="btn-group">
+            <button onclick="goBack()">⬅ Back</button>
+            <a id="planButton" href="">
+                <button>📅 Plan</button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const mealId = params.get('id');
+
+        async function getDetails() {
+            const url = `https://www.themealdb.com/api/json/v1/1/lookup.php?i=${mealId}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const meal = data.meals[0];
+
+            document.getElementById("mealTitle").innerText = meal.strMeal;
+            document.getElementById("mealImg").src = meal.strMealThumb;
+            document.getElementById("mealInstructions").innerText = meal.strInstructions;
+            document.getElementById("mealVideo").href = meal.strYoutube;
+
+           
+            document.getElementById("planButton").href = `planner.html?id=${mealId}`;
+        }
+
+        function goBack() {
+            window.location.href = "home.html";
+        }
+
+        getDetails();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Recipe Meal Planner</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+       
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #3498db;
+            padding: 10px 20px;
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .nav-center {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            margin: 5px 0;
+        }
+
+        .nav-center input {
+            padding: 8px 12px;
+            width: 250px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+        }
+
+        .nav-center button {
+            padding: 8px 15px;
+            margin-left: 5px;
+            border-radius: 5px;
+            border: none;
+            background: #2980b9;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-center button:hover {
+            background: #1f6391;
+        }
+
+        .nav-right a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .nav-right a button {
+            background: #2980b9;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-right a button:hover {
+            background: #1f6391;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        #results {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .recipe {
+            margin: 10px;
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 10px;
+            width: 220px;
+            background: #fff;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .recipe:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .recipe img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .recipe img:hover {
+            transform: scale(1.05);
+        }
+
+        .recipe h3 {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .recipe p {
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .recipe .btn-group {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+
+        .recipe .btn-group button {
+            width: 90px;
+            background-color: #3498db;
+            padding: 5px;
+            border-radius: 20px;
+            border: #3498db;
+        }
+    </style>
+</head>
+
+<body>
+   
+    <div class="navbar">
+        <h1>Recipe Planner</h1>
+
+        <div class="nav-center">
+            <input type="text" id="search" placeholder="Search recipes...">
+            <button onclick="searchRecipe()">Search</button>
+        </div>
+
+        <div class="nav-right">
+            <a href="login.html">Login</a>
+            <a href="home.html">Home</a>
+            <a href="planner.html"><button>📅 Planner</button></a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+
+    
+    <div class="container">
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+
+        async function loadInitialMeals() {
+            resultsDiv.innerHTML = '';
+            const meals = [];
+            for (let i = 0; i < 8; i++) {
+                const res = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
+                const data = await res.json();
+                meals.push(data.meals[0]);
+            }
+            displayMeals(meals);
+        }
+
+        async function searchRecipe() {
+            const query = document.getElementById('search').value.trim();
+            if (!query) return loadInitialMeals();
+
+            const url = `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.meals) {
+                displayMeals(data.meals);
+            } else {
+                resultsDiv.innerHTML = "<p style='text-align:center;'>No recipes found</p>";
+            }
+        }
+
+        function displayMeals(meals) {
+            resultsDiv.innerHTML = '';
+            meals.forEach(meal => {
+                resultsDiv.innerHTML += `
+                    <div class="recipe">
+                        <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
+                        <h3>${meal.strMeal}</h3>
+                        <p><strong>Category:</strong> ${meal.strCategory}</p>
+                        <p><strong>Area:</strong> ${meal.strArea}</p>
+                        <div class="btn-group">
+                            <a href="details.html?id=${meal.idMeal}"><button>View</button></a>
+                           
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        loadInitialMeals();
+    </script>
+</body>
+
+</html>
